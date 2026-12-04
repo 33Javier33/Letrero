@@ -1,4 +1,4 @@
-const CACHE_NAME = 'letrero-v50';
+const CACHE_NAME = 'letrero-v51';
 
 // Archivos locales que se cachean en la instalación
 const LOCAL_ASSETS = [
@@ -30,7 +30,8 @@ const LOCAL_ASSETS = [
 // Cuando hay internet, se descarga la última versión publicada y se usa en lugar de la incluida.
 const IS_APK = self.location.hostname === 'localhost' && self.location.protocol === 'https:';
 const REMOTE = 'https://letrero-nine.vercel.app/';
-const REMOTE_CACHE = CACHE_NAME + '-remote';
+const REMOTE_PREFIX = CACHE_NAME + '-remote';
+const META_CACHE = REMOTE_PREFIX + '-meta';
 const VERSION_KEY = './__remote_version__';
 const CHECK_EVERY_MS = 10 * 60 * 1000;
 let lastCheck = 0;
@@ -38,10 +39,15 @@ let lastCheck = 0;
 const versionNum = name => parseInt((String(name).match(/v(\d+)/) || [])[1] || '0', 10);
 const localUrl = rel => new URL(rel, self.registration.scope).href;
 
+// La versión descargada solo se activa cuando TODOS sus archivos quedaron guardados
+// (cada versión va en su propia caché y el puntero se escribe al final).
 async function storedInfo() {
-  const r = await (await caches.open(REMOTE_CACHE)).match(localUrl(VERSION_KEY));
+  const r = await (await caches.open(META_CACHE)).match(localUrl(VERSION_KEY));
   if (!r) return null;
-  try { return JSON.parse(await r.text()); } catch (e) { return null; }
+  try {
+    const info = JSON.parse(await r.text());
+    return info && info.cache ? info : null;
+  } catch (e) { return null; }
 }
 
 async function checkRemoteUpdate(force) {
@@ -54,7 +60,6 @@ async function checkRemoteUpdate(force) {
     const remoteName = (swText.match(/CACHE_NAME\s*=\s*'([^']+)'/) || [])[1];
     if (!remoteName) return;
 
-    const cache = await caches.open(REMOTE_CACHE);
     const stored = await storedInfo();
     const current = Math.max(versionNum(CACHE_NAME), stored ? versionNum(stored.version) : 0);
     if (versionNum(remoteName) <= current) return;
@@ -70,22 +75,31 @@ async function checkRemoteUpdate(force) {
       if (!r.ok) throw new Error('fetch ' + p + ' ' + r.status);
       return [p, new Response(await r.blob(), { headers: { 'Content-Type': r.headers.get('Content-Type') || '' } })];
     }));
+    const cacheName = REMOTE_PREFIX + '-' + remoteName;
+    await caches.delete(cacheName);
+    const cache = await caches.open(cacheName);
     for (const [p, r] of responses) await cache.put(localUrl(p), r);
-    await cache.put(localUrl(VERSION_KEY), new Response(JSON.stringify({ version: remoteName, at: Date.now() })));
+    for (const p of assets) if (!(await cache.match(localUrl(p)))) throw new Error('incompleto ' + p);
+
+    await (await caches.open(META_CACHE)).put(localUrl(VERSION_KEY),
+      new Response(JSON.stringify({ version: remoteName, at: Date.now(), cache: cacheName })));
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith(REMOTE_PREFIX + '-') && k !== META_CACHE && k !== cacheName).map(k => caches.delete(k)));
 
     const clients = await self.clients.matchAll({ type: 'window' });
     clients.forEach(c => c.postMessage({ type: 'remote-updated', version: remoteName }));
   } catch (e) {
-    // Sin internet o error de red: se sigue usando la versión que ya está guardada.
+    // Sin internet o descarga incompleta: se sigue usando la versión anterior, que está completa.
   }
 }
 
 async function fromRemoteCache(request) {
+  const info = await storedInfo();
+  if (!info) return undefined;
   const url = new URL(request.url);
   let path = url.pathname;
   if (path.endsWith('/')) path += 'index.html';
-  const cache = await caches.open(REMOTE_CACHE);
-  if (!(await cache.match(localUrl(VERSION_KEY)))) return undefined;
+  const cache = await caches.open(info.cache);
   return cache.match(new URL(path, self.location.origin).href);
 }
 
@@ -99,13 +113,18 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME && k !== REMOTE_CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k !== CACHE_NAME && !k.startsWith(REMOTE_PREFIX)).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
 self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'reset-remote') {
+    event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.includes('-remote')).map(k => caches.delete(k))))
+      .then(() => event.source && event.source.postMessage({ type: 'reset-done' })));
+    return;
+  }
   if (event.data && event.data.type === 'check-remote-update') {
     const source = event.source;
     const loadedAt = event.data.loadedAt || 0;
@@ -125,7 +144,7 @@ self.addEventListener('fetch', event => {
     // Cache First: última versión descargada (APK), luego archivos propios, luego red
     event.respondWith(
       (IS_APK ? fromRemoteCache(event.request) : Promise.resolve(undefined))
-        .then(r => r || caches.match(event.request, { ignoreSearch: true }))
+        .then(r => r || caches.open(CACHE_NAME).then(c => c.match(event.request, { ignoreSearch: true })))
         .then(cached => cached || fetch(event.request))
     );
   } else {
