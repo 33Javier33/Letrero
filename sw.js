@@ -1,4 +1,4 @@
-const CACHE_NAME = 'letrero-v51';
+const CACHE_NAME = 'letrero-v52';
 
 // Archivos locales que se cachean en la instalación
 const LOCAL_ASSETS = [
@@ -10,7 +10,7 @@ const LOCAL_ASSETS = [
   './img/dreams-logo.png',
   './img/casino.jpg',
   './img/cards.jpg',
-  './img/no-phone.png',
+  './img/no-phone.svg',
   './img/navidad.jpg',
   './img/dreams-santa.png',
   './img/navidad2.jpg',

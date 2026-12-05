@@ -817,12 +817,12 @@
         body.bg-anonuevo .cas-footer img.dreams-anonuevo { display: block; }
         .cas-footer img.no-phone-icon {
             width: auto;
-            height: clamp(2.2rem, min(10vw, 8vh), 5rem);
-            opacity: .9;
+            height: clamp(3rem, min(15vw, 11vh), 7.5rem);
+            opacity: 1;
             position: absolute;
             right: .6rem;
             bottom: .4rem;
-            filter: drop-shadow(0 1px 4px rgba(0,0,0,.5));
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,.7));
         }
         .cas-footer-brand {
             font-family: 'Barlow Condensed','Roboto',sans-serif;
@@ -1084,7 +1084,7 @@
             <img src="img/dreams-logo.png" alt="Dreams" class="dreams-logo">
             <img src="img/dreams-santa.png" alt="Dreams Navidad" class="dreams-santa">
             <img src="img/dreams-anonuevo.png" alt="Dreams Año Nuevo" class="dreams-anonuevo">
-            <img src="img/no-phone.png" alt="No teléfono en mesa" class="no-phone-icon">
+            <img src="img/no-phone.svg" alt="No teléfono en mesa" class="no-phone-icon">
         </div>
 
     </div>
@@ -1388,7 +1388,7 @@
 
     <script>
     // Versión del letrero: debe coincidir con CACHE_NAME de sw.js
-    const APP_VERSION = 'v51';
+    const APP_VERSION = 'v52';
     document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById('app-version');
       if (el) el.textContent = 'Versión ' + APP_VERSION + (document.documentElement.classList.contains('is-apk') ? ' · APK' : ' · Web');
