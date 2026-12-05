@@ -29,6 +29,7 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+          cache: 'gradle'
 
       - name: Install Android platform
         run: |
@@ -73,7 +74,12 @@ jobs:
 
       - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=3000 && exit 0
+            echo "Intento $i falló; reintentando en 60s"; sleep 60
+          done
+          exit 1
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/signing.keystore
           KEYSTORE_PASSWORD: ${{ env.KS_PASS }}
