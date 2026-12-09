@@ -316,15 +316,17 @@
         #rules-marquee-text { display:inline-block; font-weight:700; letter-spacing:.05em; color:var(--border-color); }
         @keyframes marquee-loop { from{transform:translateX(0)} to{transform:translateX(-50%)} }
 
-        /* — Modo fade — */
-        .carousel-fade #marquee-wrap { display:none !important; }
-        .carousel-fade #rules-fade-text {
+        /* — Modo deslizar: cada frase entra desde abajo y sale hacia arriba — */
+        .carousel-slide #marquee-wrap { display:none !important; }
+        .carousel-slide #rules-fade-text {
             display:flex !important; width:100%; justify-content:center; align-items:center;
-            text-align:center; padding:.3em 1.2em;
+            text-align:center; padding:.3em 1.2em; overflow:hidden;
             font-weight:700; letter-spacing:.05em; color:var(--border-color);
-            transition:opacity .65s ease, transform .65s ease;
         }
-        #rules-fade-text.carousel-out { opacity:0; transform:translateY(6px); }
+        .slide-item { display:inline-block; animation: slide-in .6s cubic-bezier(.2,.8,.3,1) both; }
+        .slide-item.out { animation: slide-out .45s ease-in both; }
+        @keyframes slide-in  { from { transform: translateY(110%); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes slide-out { from { transform: none; opacity: 1; } to { transform: translateY(-110%); opacity: 0; } }
 
         /* — Botones de estilo de carrusel — */
         .carousel-style-btn { flex:1; padding:.28rem .5rem; border-radius:.3rem; font-size:.72rem; font-weight:700; background:#374151; color:#9ca3af; border:1px solid #4b5568; cursor:pointer; transition:background .15s,color .15s; }
@@ -607,24 +609,13 @@
 
 
         /* Mini Punto y Banca: mínimo/máximo, TIE/EMPATE y leyenda, sin tabla de pagos */
-        .cas-note { display: none; }
-        #layout-casino.cas-baccarat-mode .cas-paytable-section,
-        #layout-casino.cas-baccarat-mode .cas-solo { display: none !important; }
+        #layout-casino.cas-baccarat-mode .cas-paytable-section { display: none !important; }
         #layout-casino.cas-baccarat-mode .cas-minmax-section,
         #layout-casino.cas-baccarat-mode #cas-sidebet-row {
             flex: 1 1 0; display: flex; flex-direction: column; justify-content: center;
         }
         #layout-casino.cas-baccarat-mode .cas-minmax-section .cas-minmax-row-item { line-height: 1.3; }
         #layout-casino.cas-baccarat-mode #cas-sidebet-row .cas-section-header { font-size: calc(clamp(1.3rem, 6vw, 3.6rem) * var(--cas-head-k, 1)); padding-bottom: .4rem; }
-        #layout-casino.cas-baccarat-mode .cas-note {
-            display: block; flex-shrink: 0; text-align: center;
-            padding: .7rem 1rem .8rem;
-            font-family: 'Barlow Condensed','Roboto',sans-serif; font-weight: 700;
-            text-transform: uppercase; letter-spacing: .08em;
-            color: rgba(255,255,255,.88);
-            font-size: calc(clamp(1.2rem, 5.5vw, 3.2rem) * var(--cas-head-k, 1));
-            text-shadow: 1px 1px 4px rgba(0,0,0,.7);
-        }
         /* Sección PAR PERFECTO (solo Black Jack) */
         #cas-sidebet-row {
             display: none;
@@ -1008,8 +999,6 @@
             </div>
         </div>
 
-        <div id="cas-note" class="cas-note"></div>
-
         <!-- Tabla de pagos -->
         <div class="cas-paytable-section">
             <div id="cas-paytable-header" class="cas-section-header" style="display:none; padding-bottom:.3rem;">TABLA DE PAGOS</div>
@@ -1252,7 +1241,7 @@
                     <div class="flex items-center gap-2 mt-2">
                         <span class="text-xs text-gray-400 flex-shrink-0">Estilo:</span>
                         <button class="carousel-style-btn active" data-cstyle="marquee">↔ Marquee</button>
-                        <button class="carousel-style-btn" data-cstyle="fade">✦ Fade</button>
+                        <button class="carousel-style-btn" data-cstyle="slide">⇅ Deslizar</button>
                     </div>
                 </div>
 
@@ -1324,7 +1313,7 @@
 
     <script>
     // Versión del letrero: debe coincidir con CACHE_NAME de sw.js
-    const APP_VERSION = 'v53';
+    const APP_VERSION = 'v54';
     document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById('app-version');
       if (el) el.textContent = 'Versión ' + APP_VERSION + (document.documentElement.classList.contains('is-apk') ? ' · APK' : ' · Web');
@@ -1523,7 +1512,7 @@
             "Caribbean Poker Plus":    { hasSideBet:false, useCasino:true,  shortName:"CARIBBEAN POKER",  pays:[{hand:"Escalera REAL",payout:"100 A 1"},{hand:"Escalera Color",payout:"50 A 1"},{hand:"Poker",payout:"20 A 1"},{hand:"Full",payout:"7 A 1"},{hand:"Color",payout:"5 A 1"},{hand:"Escalera",payout:"4 A 1"},{hand:"Trío",payout:"3 A 1"},{hand:"Dos Pares",payout:"2 A 1"},{hand:"Un Par",payout:"1 A 1"}]},
             "Hold'em Texas Poker Plus":{ hasSideBet:false, useCasino:true,  shortName:"HOLD'EM POKER", pays:[{hand:"Escalera Real",payout:"100 A 1"},{hand:"Escalera Color",payout:"20 A 1"},{hand:"Poker",payout:"10 A 1"},{hand:"Full",payout:"3 A 1"},{hand:"Color",payout:"2 A 1"},{hand:"Escalera",payout:"1 A 1"},{hand:"Trío",payout:"1 A 1"},{hand:"Dos Pares",payout:"1 A 1"},{hand:"Un Par",payout:"1 A 1"}]},
             "Black Jack Par Perfecto": { hasSideBet:true,  useCasino:true,  shortName:"BLACK JACK",    pays:[{hand:"Par Perfecto",subtitle:"Par de la misma pinta y color",payout:"25 A 1"},{hand:"Par Color",subtitle:"Par del mismo color",payout:"15 A 1"},{hand:"Par Mixto",subtitle:"Par rojo y negro",payout:"5 A 1"}]},
-            "Mini Punto y Banca":      { hasSideBet:true,  useCasino:true,  baccaratMode:true, shortName:"MINI PUNTO Y BANCA", sideBetTitle:"TIE / EMPATE 8 A 1", note:"SÓLO JUGADORES SENTADOS", pays:[]},
+            "Mini Punto y Banca":      { hasSideBet:true,  useCasino:true,  baccaratMode:true, shortName:"MINI PUNTO Y BANCA", sideBetTitle:"TIE / EMPATE 8 A 1", pays:[]},
             "Black Jack Aprendizaje":  { hasSideBet:false, useCasino:true,  simpleMode:true, shortName:"BLACK JACK", subtitle:"APRENDE A JUGAR", pays:[]}
         };
 
@@ -1540,7 +1529,6 @@
         const casSbMaxEl          = document.getElementById('cas-sb-max-val');
         const casPayBodyEl        = document.getElementById('cas-pay-table-body');
         const casSbTitleEl        = document.getElementById('cas-sb-title');
-        const casNoteEl           = document.getElementById('cas-note');
         const casPayHeaderEl      = document.getElementById('cas-paytable-header');
         const casSoloCarouselEl   = document.getElementById('cas-solo-carousel');
         const gameTitleEl         = document.getElementById('game-title');
@@ -1674,44 +1662,43 @@
         }
 
         function applyCarouselStyle(style) {
-            rulesContainerEl.classList.toggle('carousel-fade',    style === 'fade');
+            if (style !== 'marquee') style = 'slide';
+            rulesContainerEl.classList.toggle('carousel-slide',   style === 'slide');
             rulesContainerEl.classList.toggle('carousel-marquee', style === 'marquee');
             document.querySelectorAll('.carousel-style-btn').forEach(b =>
                 b.classList.toggle('active', b.dataset.cstyle === style));
-            if (style === 'fade') {
-                startFadeCarousel();
-            } else {
-                if (fadeCarouselTimer) { clearInterval(fadeCarouselTimer); fadeCarouselTimer = null; }
-            }
+            if (style === 'slide') fadeCarouselTimer = runSlider(rulesFadeTextEl, config.rules || [], fadeCarouselTimer);
+            else if (fadeCarouselTimer) { clearInterval(fadeCarouselTimer); fadeCarouselTimer = null; }
         }
 
-        function startFadeCarousel() {
-            if (fadeCarouselTimer) { clearInterval(fadeCarouselTimer); fadeCarouselTimer = null; }
-            const phrases = config.rules || [];
-            if (!phrases.length) { rulesFadeTextEl.textContent = ''; return; }
-            fadeCarouselIndex = 0;
-            rulesFadeTextEl.textContent = phrases[0];
-            rulesFadeTextEl.classList.remove('carousel-out');
-            if (phrases.length <= 1) return;
-            fadeCarouselTimer = setInterval(() => {
-                rulesFadeTextEl.classList.add('carousel-out');
-                setTimeout(() => {
-                    fadeCarouselIndex = (fadeCarouselIndex + 1) % phrases.length;
-                    rulesFadeTextEl.textContent = phrases[fadeCarouselIndex];
-                    rulesFadeTextEl.classList.remove('carousel-out');
-                }, 680);
-            }, 5000);
+        // Muestra las frases de a una: entra desde abajo, se queda y sale hacia arriba.
+        function runSlider(el, phrases, prevTimer) {
+            if (prevTimer) clearInterval(prevTimer);
+            el.innerHTML = '';
+            if (!phrases.length) return null;
+            let i = 0;
+            const show = text => {
+                const item = document.createElement('span');
+                item.className = 'slide-item';
+                item.textContent = text;
+                el.replaceChildren(item);
+            };
+            show(phrases[0]);
+            if (phrases.length <= 1) return null;
+            return setInterval(() => {
+                const cur = el.querySelector('.slide-item');
+                if (cur) cur.classList.add('out');
+                setTimeout(() => { i = (i + 1) % phrases.length; show(phrases[i]); }, 450);
+            }, 4500);
         }
 
         function updateMarquee() {
             const phrases = config.rules || [];
-            const isMarquee = config.carouselStyle !== 'fade';
+            const isMarquee = config.carouselStyle === 'marquee';
 
-            // Reinicia estado previo
             if (casFadeTimer) { clearInterval(casFadeTimer); casFadeTimer = null; }
-            casSoloCarouselEl.classList.remove('cas-marquee-mode');
+            casSoloCarouselEl.classList.remove('cas-marquee-mode', 'cas-slide-mode');
             casSoloCarouselEl.innerHTML = '';
-            casSoloCarouselEl.style.opacity = '1';
 
             if (!phrases.length) {
                 rulesMarqueeTextEl.textContent = '';
@@ -1721,17 +1708,16 @@
                 return;
             }
 
-            // Layout estándar — marquee / fade
+            // Layout estándar
             const sep = "  ◆  ";
             const oneCopy = phrases.join(sep) + sep;
             rulesMarqueeTextEl.textContent = oneCopy + oneCopy;
             const dur = Math.min(120, Math.max(18, oneCopy.length * 0.24));
             rulesMarqueeTextEl.style.animation = `marquee-loop ${dur}s linear infinite`;
-            if (!isMarquee) startFadeCarousel();
+            if (!isMarquee) fadeCarouselTimer = runSlider(rulesFadeTextEl, phrases, fadeCarouselTimer);
 
             // Layout casino
             if (isMarquee) {
-                // Marquee: texto desplazándose de derecha a izquierda
                 casSoloCarouselEl.classList.add('cas-marquee-mode');
                 const scrollSpan = document.createElement('span');
                 scrollSpan.className = 'cas-solo-scroll';
@@ -1740,19 +1726,8 @@
                 scrollSpan.style.animation = `marquee-loop ${casDur}s linear infinite`;
                 casSoloCarouselEl.appendChild(scrollSpan);
             } else {
-                // Fade: rota frases, máx 2 líneas
-                casFadeIndex = 0;
-                casSoloCarouselEl.textContent = phrases[0];
-                if (phrases.length > 1) {
-                    casFadeTimer = setInterval(() => {
-                        casSoloCarouselEl.style.opacity = '0';
-                        setTimeout(() => {
-                            casFadeIndex = (casFadeIndex + 1) % phrases.length;
-                            casSoloCarouselEl.textContent = phrases[casFadeIndex];
-                            casSoloCarouselEl.style.opacity = '1';
-                        }, 500);
-                    }, 5000);
-                }
+                casSoloCarouselEl.classList.add('cas-slide-mode');
+                casFadeTimer = runSlider(casSoloCarouselEl, phrases, casFadeTimer);
             }
         }
 
@@ -1975,6 +1950,7 @@
             if (!document.querySelector(`.theme-swatch[data-color="${config.colorTheme}"]`)) config.colorTheme = 'gold';
             applyColorTheme(config.colorTheme||'gold');
             applyTableEffect(config.tableEffect||'shimmer');
+            if (config.carouselStyle !== 'marquee') config.carouselStyle = 'slide';
             applyCarouselStyle(config.carouselStyle||'marquee');
             applyMinmaxEffect(config.minmaxEffect||'none');
             ['newYear', 'christmas'].forEach(k => { config[k] = { ...defaultConfig[k], ...(config[k] || {}) }; });
@@ -2030,7 +2006,6 @@
             layoutCasinoEl.classList.toggle('cas-simple-mode', !!gd.simpleMode);
             layoutCasinoEl.classList.toggle('cas-baccarat-mode', !!gd.baccaratMode);
             casSbTitleEl.textContent = gd.sideBetTitle || 'PAR PERFECTO';
-            casNoteEl.textContent = gd.note || '';
             if (gd.hasSideBet && gs) {
                 const sbMin = isNewActive ? gs.newMinBet : gs.baseMinBet;
                 const sbMax = isNewActive ? gs.newMaxBet : gs.baseMaxBet;
