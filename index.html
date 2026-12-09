@@ -616,6 +616,26 @@
         }
         #layout-casino.cas-baccarat-mode .cas-minmax-section .cas-minmax-row-item { line-height: 1.3; }
         #layout-casino.cas-baccarat-mode #cas-sidebet-row .cas-section-header { font-size: calc(clamp(1.3rem, 6vw, 3.6rem) * var(--cas-head-k, 1)); padding-bottom: .4rem; }
+
+        /* Big Six: nombre grande, frases al medio, mínimo/máximo grandes y logo */
+        #layout-casino.cas-bigsix-mode .cas-paytable-section,
+        #layout-casino.cas-bigsix-mode #cas-sidebet-row { display: none !important; }
+        #layout-casino.cas-bigsix-mode .cas-title-bar { padding: 1rem 1rem .8rem; }
+        #layout-casino.cas-bigsix-mode #cas-game-name { font-size: calc(clamp(4rem, 26vw, 18rem) * var(--cas-title-k, 1)); }
+        #layout-casino.cas-bigsix-mode .cas-minmax-section {
+            flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-evenly;
+            border-bottom: none; padding: .6rem 1.3rem;
+        }
+        #layout-casino.cas-bigsix-mode .cas-solo { order: -1; }
+        #layout-casino.cas-bigsix-mode .cas-minmax-row-item { line-height: 1.15; }
+        #layout-casino.cas-bigsix-mode .cas-label { font-size: calc(clamp(2.4rem, 12vw, 9rem) * var(--cas-head-k, 1)); }
+        #layout-casino.cas-bigsix-mode .cas-value { font-size: calc(clamp(2.8rem, 15vw, 12rem) * var(--cas-head-k, 1)); }
+        @media (max-aspect-ratio: 1/1) {
+            #layout-casino.cas-bigsix-mode .cas-minmax-row-item { flex-direction: column; align-items: center; line-height: 1.05; }
+            #layout-casino.cas-bigsix-mode .cas-label { font-size: calc(clamp(2rem, 10vw, 7rem) * var(--cas-head-k, 1)); }
+            #layout-casino.cas-bigsix-mode .cas-value { font-size: calc(clamp(3.2rem, 24vw, 16rem) * var(--cas-head-k, 1)); }
+            #layout-casino.cas-bigsix-mode .cas-solo { font-size: calc(clamp(1.6rem, 7.5vw, 4.4rem) * var(--cas-head-k, 1)); }
+        }
         /* Sección PAR PERFECTO (solo Black Jack) */
         #cas-sidebet-row {
             display: none;
@@ -1313,7 +1333,7 @@
 
     <script>
     // Versión del letrero: debe coincidir con CACHE_NAME de sw.js
-    const APP_VERSION = 'v54';
+    const APP_VERSION = 'v55';
     document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById('app-version');
       if (el) el.textContent = 'Versión ' + APP_VERSION + (document.documentElement.classList.contains('is-apk') ? ' · APK' : ' · Web');
@@ -1513,6 +1533,7 @@
             "Hold'em Texas Poker Plus":{ hasSideBet:false, useCasino:true,  shortName:"HOLD'EM POKER", pays:[{hand:"Escalera Real",payout:"100 A 1"},{hand:"Escalera Color",payout:"20 A 1"},{hand:"Poker",payout:"10 A 1"},{hand:"Full",payout:"3 A 1"},{hand:"Color",payout:"2 A 1"},{hand:"Escalera",payout:"1 A 1"},{hand:"Trío",payout:"1 A 1"},{hand:"Dos Pares",payout:"1 A 1"},{hand:"Un Par",payout:"1 A 1"}]},
             "Black Jack Par Perfecto": { hasSideBet:true,  useCasino:true,  shortName:"BLACK JACK",    pays:[{hand:"Par Perfecto",subtitle:"Par de la misma pinta y color",payout:"25 A 1"},{hand:"Par Color",subtitle:"Par del mismo color",payout:"15 A 1"},{hand:"Par Mixto",subtitle:"Par rojo y negro",payout:"5 A 1"}]},
             "Mini Punto y Banca":      { hasSideBet:true,  useCasino:true,  baccaratMode:true, shortName:"MINI PUNTO Y BANCA", sideBetTitle:"TIE / EMPATE 8 A 1", pays:[]},
+            "Big Six":                 { hasSideBet:false, useCasino:true,  bigSixMode:true, shortName:"BIG SIX", pays:[]},
             "Black Jack Aprendizaje":  { hasSideBet:false, useCasino:true,  simpleMode:true, shortName:"BLACK JACK", subtitle:"APRENDE A JUGAR", pays:[]}
         };
 
@@ -2005,6 +2026,7 @@
             // Modo simple: solo min/max, sin sidebet ni tabla
             layoutCasinoEl.classList.toggle('cas-simple-mode', !!gd.simpleMode);
             layoutCasinoEl.classList.toggle('cas-baccarat-mode', !!gd.baccaratMode);
+            layoutCasinoEl.classList.toggle('cas-bigsix-mode', !!gd.bigSixMode);
             casSbTitleEl.textContent = gd.sideBetTitle || 'PAR PERFECTO';
             if (gd.hasSideBet && gs) {
                 const sbMin = isNewActive ? gs.newMinBet : gs.baseMinBet;
@@ -2044,6 +2066,8 @@
             if (layoutCasinoEl.classList.contains('cas-simple-mode')) return;
             const fits = () => {
                 const rows = casPayBodyEl.rows;
+                const wide = [...layoutCasinoEl.querySelectorAll('.cas-minmax-row-item')].some(r => r.scrollWidth > r.clientWidth + 1);
+                if (wide) return false;
                 if (!rows.length) return layoutCasinoEl.scrollHeight <= layoutCasinoEl.clientHeight + 1;
                 const pb = parseFloat(getComputedStyle(casPaySectionEl).paddingBottom) || 0;
                 return rows[rows.length - 1].getBoundingClientRect().bottom <= casPaySectionEl.getBoundingClientRect().bottom - pb + 1;

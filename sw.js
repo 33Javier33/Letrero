@@ -1,4 +1,4 @@
-const CACHE_NAME = 'letrero-v54';
+const CACHE_NAME = 'letrero-v55';
 
 // Archivos locales que se cachean en la instalación
 const LOCAL_ASSETS = [
