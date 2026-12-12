@@ -1333,7 +1333,7 @@
 
     <script>
     // Versión del letrero: debe coincidir con CACHE_NAME de sw.js
-    const APP_VERSION = 'v55';
+    const APP_VERSION = 'v56';
     document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById('app-version');
       if (el) el.textContent = 'Versión ' + APP_VERSION + (document.documentElement.classList.contains('is-apk') ? ' · APK' : ' · Web');
@@ -2002,7 +2002,7 @@
         }
 
         function openPanel()  { configPanel.classList.remove('hidden'); }
-        function closePanel() { configPanel.classList.add('hidden'); }
+        function closePanel() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); configPanel.classList.add('hidden'); }
 
         // ── Lógica de hora de cambio ──
         function isNewMinimumActive() {
